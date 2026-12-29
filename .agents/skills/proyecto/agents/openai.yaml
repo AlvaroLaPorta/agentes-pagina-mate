@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flujo de proyecto"
+  short_description: "Coordiná desarrollo, seguridad y revisión del proyecto"
+  default_prompt: "Usá $proyecto seguridad para implementar una mejora defensiva y probarla."

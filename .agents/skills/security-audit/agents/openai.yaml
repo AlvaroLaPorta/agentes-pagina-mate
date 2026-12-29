@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auditoría de seguridad"
+  short_description: "Organizá una auditoría con contraste independiente"
+  default_prompt: "Usá $security-audit para revisar por unidades los controles y las evidencias de CI."

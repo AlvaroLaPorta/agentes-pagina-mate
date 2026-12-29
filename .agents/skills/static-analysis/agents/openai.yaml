@@ -1,0 +1,4 @@
+interface:
+  display_name: "Análisis estático"
+  short_description: "Interpretá informes SARIF de Semgrep y CodeQL"
+  default_prompt: "Usá $static-analysis para resumir el SARIF de CI y comparar su cobertura."

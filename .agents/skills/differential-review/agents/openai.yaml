@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revisión diferencial"
+  short_description: "Evaluá cambios de controles y pruebas en Git"
+  default_prompt: "Usá $differential-review para revisar el impacto del PR sobre los controles existentes."

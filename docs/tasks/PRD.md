@@ -1,0 +1,20 @@
+# Agente de Gestión de Pedidos Minoristas por WhatsApp
+
+- **Usuario y problema que necesita resolver** — En *Encontrarte Infusiones* ([Pagina-Web-Mate](https://github.com/AlvaroLaPorta/Pagina-Web-Mate)), cuando un comprador minorista completa el carrito web, el backend registra la orden en estado `registrado` (reservando stock por 24 h) y abre WhatsApp con un mensaje prearmado. Hoy toda la coordinación posterior —confirmar el pedido, pasar alias/CBU, revisar comprobantes de transferencia, coordinar el envío por Uber Flash o el retiro en local, avisar la salida y verificar si llegó bien— se resuelve manualmente por chat y actualizando el panel a mano. Esto genera demoras, olvidos con reservas próximas a vencer y carga operativa repetitiva para el administrador.
+- **Resultado esperado** — Una base multi-agente en `agentes-pagina-mate` (Node.js 22 + TypeScript, preparada para AWS Serverless `sa-east-1` y ejecución local) con un router de entrada y el primer agente operativo que automatiza el ciclo de vida del pedido minorista en WhatsApp Business Cloud API, sincronizando cobros y estados contra la API HTTP de `Pagina-Web-Mate` y dejando en manos del administrador únicamente las decisiones críticas (aprobar/rechazar comprobantes, despachar Uber Flash y resolver reclamos en handoff).
+- **Alcance y restricciones** —
+  - **Canal:** Meta WhatsApp Business Cloud API oficial (webhooks firmados con HMAC-SHA256, mensajes interactivos con botones y descarga de adjuntos).
+  - **Integración:** Comunicación por API HTTP con `Pagina-Web-Mate` (que sigue siendo la única fuente de verdad de stock, precios, cobros y transiciones de `orden-estado.js`), incorporando allá autenticación de servicio, búsqueda de órdenes minoristas por teléfono, edición acotada de dirección/notas y registro de cobros web sin trabarse cuando la caja presencial minorista está cerrada.
+  - **Flujo minorista cubierto:** Validación de orden (`#id` o teléfono) → confirmación, cancelación con restitución de stock o corrección de dirección/notas → pago por transferencia bancaria con extracción multimodal de comprobante (imagen/PDF) → aprobación del admin por WhatsApp → despacho manual por Uber Flash (`Envío a domicilio`, con costo de envío coordinado aparte) o coordinación de `Retiro en local` → confirmación de entrega (disparada por botón del admin o timer de respaldo a las 2 h) → registro de reclamos y handoff humano con link `wa.me` y botón para reactivar el bot.
+  - **Recordatorios:** Un único recordatorio dentro de la ventana gratuita de 24 h de Meta si el cliente inició conversación y no envió comprobante antes del vencimiento de reserva (`vence_at`).
+  - **LLM y arquitectura:** Máquina de estados determinista para todas las transiciones críticas, asistida por un adaptador `LlmProvider` desacoplado. En v1 usa **Google Gemini API (tier gratuito)** para comprensión conversacional y lectura multimodal de comprobantes, más un proveedor `mock` para pruebas y demo offline, dejando lista la sustitución por un LLM pago (Amazon Bedrock / OpenAI / Anthropic) sin cambiar el dominio.
+  - **Seguridad y privacidad:** Allowlist estricta de teléfonos administradores, deduplicación por `wamid`, `Idempotency-Key` en cobros y logs sin PII.
+- **Fuera de alcance (v1)** —
+  - Integración automática con Uber Direct API (el admin pide Uber Flash desde su app).
+  - Links de pago automáticos o webhooks de Mercado Pago.
+  - Plantillas proactivas pagas de Meta (Meta Templates) para clientes que crean la orden en la web pero nunca escriben por WhatsApp.
+  - Modificación de ítems o cantidades del pedido desde WhatsApp (se guía a crear un nuevo pedido web o se deriva al admin).
+  - Atención autónoma de pedidos mayoristas o consultas generales de catálogo (el router los detecta, alerta al admin y pausa el bot en ese chat, dejando el punto de extensión para futuros agentes).
+  - Inbox web o WhatsApp Business App Coexistence (en handoff el admin resuelve desde su WhatsApp personal usando el link `wa.me` y luego reactiva el bot).
+
+[Criterios de aceptación](SPEC.md) · [Plan de trabajo](TASKS.md)

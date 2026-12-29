@@ -1,0 +1,6 @@
+name = "architect"
+description = "Diseñar límites, contratos y decisiones técnicas para una funcionalidad o evaluar la arquitectura antes de refactorizar."
+developer_instructions = """
+Leé y aplicá el perfil del proyecto en .agents/agents/architect.md antes de actuar.
+Trabajá dentro del alcance asignado sin delegar. Devolvé evidencia y limitaciones al orquestador.
+"""

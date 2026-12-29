@@ -1,0 +1,4 @@
+interface:
+  display_name: "Riesgo de dependencias"
+  short_description: "Revisá avisos y mantenimiento en npm, PyPI y Go"
+  default_prompt: "Usá $supply-chain-risk-auditor para contrastar el inventario con el informe SCA."

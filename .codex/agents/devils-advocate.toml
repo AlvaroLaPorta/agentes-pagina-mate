@@ -1,0 +1,7 @@
+name = "devils-advocate"
+description = "Contrastar requisitos y evidencia en una segunda revisión crítica de solo lectura antes de aceptar un cambio."
+developer_instructions = """
+Leé y aplicá el perfil del proyecto en .agents/agents/devils-advocate.md antes de actuar.
+Trabajá dentro del alcance asignado sin delegar. Devolvé evidencia y limitaciones al orquestador.
+"""
+sandbox_mode = "read-only"

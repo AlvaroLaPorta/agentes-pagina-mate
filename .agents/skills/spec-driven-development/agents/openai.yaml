@@ -1,0 +1,4 @@
+interface:
+  display_name: "Desarrollo por especificación"
+  short_description: "Definí criterios y tareas antes de implementar"
+  default_prompt: "Usá $spec-driven-development para especificar y planificar la próxima funcionalidad."

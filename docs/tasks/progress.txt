@@ -1,0 +1,25 @@
+[2026-12-28 22:46] Started: Task 1 - Contrato de integración con Pagina-Web-Mate
+[2026-12-28 22:49] Verificación: `npm run typecheck` (tsc 5.9.3) y `npm test` (Node v22.23.3) en verde — 14/14 pruebas de contrato aprobadas (auth 401, búsqueda minorista por teléfono, allowlist de contacto contra mass assignment, cobro idempotente con caja cerrada, transiciones envío/retiro/cancelado).
+[2026-12-28 22:49] Completed: Task 1 - Contrato de integración con Pagina-Web-Mate
+[2026-12-28 22:50] Started: Task 2 - Base TypeScript, verificación de versiones y seguridad del webhook
+[2026-12-28 22:51] Verificación: `npm run typecheck` y `npm test` en verde — 17/17 pruebas aprobadas (GET verify_token en tiempo constante, POST HMAC-SHA256 `401` si inválida, deduplicación atómica por `wamid`, allowlist de admins bloqueando botones falsificados, handoff silenciado, enrutamiento multi-agente y logs sin PII ni secretos).
+[2026-12-28 22:51] Completed: Task 2 - Base TypeScript, verificación de versiones y seguridad del webhook
+[2026-12-28 22:53] Started: Task 3 - Cliente HTTP de Pagina-Web-Mate y adaptador LLM gratuito
+[2026-12-28 22:55] Verificación: `npm run typecheck` y `npm test` en verde — 23/23 pruebas aprobadas (HttpMateApiClient contra stub con auth/idempotencia, MetaWhatsAppClient v21.0 botones + descarga media 2 pasos + bloqueo SSRF, GeminiLlmProvider vía header `x-goog-api-key` con cálculo determinista de `amountMismatch` y MockLlmProvider offline sin API key).
+[2026-12-28 22:55] Completed: Task 3 - Cliente HTTP de Pagina-Web-Mate y adaptador LLM gratuito
+[2026-12-28 22:57] Started: Task 4 - Resolución de pedido minorista, tráfico mixto y pre-pago
+[2026-12-28 22:59] Verificación: `npm run typecheck` y `npm test` en verde — 27/27 pruebas aprobadas (resolución por `#id` y por teléfono, prevención IDOR por coincidencia de teléfono sin filtrar datos, derivación + handoff ante Pedido MAYORISTA o sin pedido activo, edición de dirección/notas, guía ante cambio de ítems, cancelación con restitución de stock y confirmación hacia espera de pago).
+[2026-12-28 22:59] Completed: Task 4 - Resolución de pedido minorista, tráfico mixto y pre-pago
+[2026-12-28 23:00] Started: Task 5 - Cobro por transferencia, lectura de comprobante y aprobación del admin
+[2026-12-28 23:01] Verificación: `npm run typecheck` y `npm test` en verde — 30/30 pruebas aprobadas (comprobante imagen con monto exacto + aprobación idempotente con caja cerrada hacia `para_enviar`, PDF con diferencia de monto alertado explícitamente + rechazo conservando `registrado`, resistencia a prompt injection del cliente y bloqueo de botón admin falsificado).
+[2026-12-28 23:01] Completed: Task 5 - Cobro por transferencia, lectura de comprobante y aprobación del admin
+[2026-12-28 23:13] Started: Task 6 - Despacho manual por Uber Flash, Retiro en local y confirmación de entrega
+[2026-12-28 23:14] Verificación: `npm run typecheck` y `npm test` en verde — 32/32 pruebas aprobadas (E2E Envío a domicilio por Uber Flash con link de seguimiento, agendamiento y cancelación de timer 2 h al marcar `Ya llegó`, confirmación del cliente hasta `entregado`, E2E Retiro en local `para_enviar → entregado` y bloqueo de `pickup:done` sobre envío a domicilio).
+[2026-12-28 23:14] Completed: Task 6 - Despacho manual por Uber Flash, Retiro en local y confirmación de entrega
+[2026-12-28 23:15] Started: Task 7 - Reclamos, handoff humano y timers (<24 h y 2 h)
+[2026-12-28 23:16] Verificación: `npm run typecheck` y `npm test` en verde — 35/35 pruebas aprobadas (reclamo con foto + handoff + alerta con link `wa.me` + reactivación solo por botón `handoff:close`, timer de entrega a las 2 h cancelado si ya entregado, recordatorio único <24 h dentro de la ventana gratis de Meta y bloqueado al vencer 24 h).
+[2026-12-28 23:16] Completed: Task 7 - Reclamos, handoff humano y timers (<24 h y 2 h)
+[2026-12-28 23:37] Started: Task 8 - Empaquetado AWS Serverless, demo local y revisión de cierre
+[2026-12-28 23:49] Revisión independiente devils-advocate: se detectaron y corrigieron 5 bloqueos (B-1 prevención IDOR fail-closed sin retener activeOrderId ajeno, B-2 build `dist/lambda.js` + GSIs DynamoDB + Secrets Manager dinámico + `/health` previo a secretos, B-3 liberación de `wamid` ante fallos transitorios + aislamiento de poison pills en scheduler, B-4 control estricto de ventana gratuita 24 h de Meta en scheduler/admin + refresco de `lastCustomerMessageAt`, B-5 guarda de estado en `pay:reject`, búsqueda de órdenes activas por teléfono y bloqueo de edición en `no_resuelto`).
+[2026-12-28 23:49] Verificación: `npm run typecheck`, `npm run build` (`dist/lambda.js` importado en Node v22.23.3), `npm test` (43/43 pruebas aprobadas) y `npm run demo` (3 escenarios E2E offline: Envío Uber, Reclamo+Handoff y Retiro en local) en verde.
+[2026-12-28 23:49] Completed: Task 8 - Empaquetado AWS Serverless, demo local y revisión de cierre

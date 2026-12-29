@@ -1,0 +1,21 @@
+{
+  "name": "agentes-pagina-mate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agentes WhatsApp para Encontrarte Infusiones (Pagina-Web-Mate)",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node src/server.ts",
+    "demo": "node scripts/demo-local.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/**/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

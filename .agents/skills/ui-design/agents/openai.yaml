@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diseño de interfaces web"
+  short_description: "Elegí componentes y diseñá interfaces accesibles"
+  default_prompt: "Usá $ui-design para refactorizar esta pantalla con el sistema visual del proyecto."

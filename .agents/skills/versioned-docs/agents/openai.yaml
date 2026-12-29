@@ -1,0 +1,4 @@
+interface:
+  display_name: "Documentación por versión"
+  short_description: "Verificá la API de la versión instalada"
+  default_prompt: "Usá $versioned-docs para comprobar la API instalada antes de integrar la biblioteca."

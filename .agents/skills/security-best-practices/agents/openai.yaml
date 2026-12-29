@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prácticas de seguridad"
+  short_description: "Aplicá controles seguros en Python, JS, TS y Go"
+  default_prompt: "Usá $security-best-practices para reforzar los controles del módulo que estoy modificando."

@@ -1,0 +1,1 @@
+../../.agents/agents/anti-slop.md

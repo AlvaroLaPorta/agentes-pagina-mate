@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revisión de AppSec"
+  short_description: "Consolidá informes de seguridad de aplicaciones"
+  default_prompt: "Usá $appsec-review para unificar los informes de seguridad de esta versión."
