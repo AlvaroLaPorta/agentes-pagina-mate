@@ -9,14 +9,29 @@ import {
   verifyServiceTokenConstantTime,
 } from './contracts/mate-api.contract.ts';
 import { createStructuredLogger } from './core/redaction.ts';
+import { DynamoDbStateStore } from './core/dynamodb-state-store.ts';
 import { MessageRouter } from './core/router.ts';
-import { InMemoryStateStore } from './core/state-store.ts';
+import { InMemoryStateStore, type StateStore } from './core/state-store.ts';
 import { runDueScheduledJobs } from './handlers/scheduler-worker.ts';
 import { createWebhookHttpHandler } from './handlers/whatsapp-webhook.ts';
 
-export function createAppRuntime(config: RuntimeConfig) {
+export function createStateStoreFromConfig(config: RuntimeConfig): StateStore {
+  if (config.stateTableName) {
+    return new DynamoDbStateStore({
+      tableName: config.stateTableName,
+      region: config.awsRegion,
+      endpoint: config.dynamodbEndpoint,
+    });
+  }
+  return new InMemoryStateStore();
+}
+
+export function createAppRuntime(
+  config: RuntimeConfig,
+  overrides?: { stateStore?: StateStore },
+) {
   const logger = createStructuredLogger();
-  const stateStore = new InMemoryStateStore();
+  const stateStore = overrides?.stateStore ?? createStateStoreFromConfig(config);
   const mateApi = new HttpMateApiClient({
     baseUrl: config.mateApiBaseUrl,
     auth: config.mateApiAuth,

@@ -16,6 +16,9 @@ export interface RuntimeConfig {
   /** Token de servicio opcional (presente en modo service_token; retrocompatible). */
   mateApiServiceToken?: string;
   internalSchedulerToken: string;
+  stateTableName?: string;
+  awsRegion?: string;
+  dynamodbEndpoint?: string;
   adminPhones: string[];
   agentConfig: PedidosMinoristasConfig;
 }
@@ -120,6 +123,9 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     mateApiAutoOpenCaja: (env.MATE_API_AUTO_OPEN_CAJA ?? 'false').trim().toLowerCase() === 'true',
     mateApiServiceToken,
     internalSchedulerToken,
+    stateTableName: env.STATE_TABLE_NAME?.trim() || undefined,
+    awsRegion: env.AWS_REGION?.trim() || undefined,
+    dynamodbEndpoint: env.DYNAMODB_ENDPOINT?.trim() || undefined,
     adminPhones,
     agentConfig: {
       storeName: env.STORE_NAME?.trim() || 'Encontrarte Infusiones',

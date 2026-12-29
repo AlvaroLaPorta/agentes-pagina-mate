@@ -29,7 +29,7 @@ En la tienda online, el checkout registra el pedido en estado `registrado` (rese
 - **Sin edición de carrito por chat:** no modifica productos ni cantidades desde WhatsApp para no desincronizar precios ni reservas de stock; para eso guía al cliente a armar un nuevo pedido web o deriva al admin.
 - **Sin atención autónoma a mayoristas ni consultas generales:** el mismo número recibe todo el tráfico, pero si detecta un `Pedido MAYORISTA` o una consulta sin pedido minorista activo, alerta al admin y pausa el bot en ese chat.
 - **Handoff por WhatsApp personal:** ante un reclamo o derivación, envía al admin el link `wa.me` del cliente y un botón para cerrar el caso y reactivar el bot (sin inbox web ni Coexistence en v1).
-- **Persistencia en AWS:** `infra/aws/template.yaml` aprovisiona la tabla DynamoDB single-table (`StateTable`) y el esquema de claves vive en `DynamoDbKeys` (`src/core/state-store.ts`); la ejecución actual usa `InMemoryStateStore` y queda conectar el adaptador `@aws-sdk/client-dynamodb` si se despliega en AWS Lambda.
+- **Persistencia configurable (local y AWS):** usa `InMemoryStateStore` en local/demo cuando no se define `STATE_TABLE_NAME`, y cambia automáticamente a `DynamoDbStateStore` (`src/core/dynamodb-state-store.ts`, `@aws-sdk/client-dynamodb` + `@aws-sdk/lib-dynamodb`) sobre la tabla single-table con `GSI1`, `GSI2` y `TTL` definida en `infra/aws/template.yaml` cuando `STATE_TABLE_NAME` está configurado.
 
 ## Uso rápido (local y portafolio)
 
