@@ -115,7 +115,7 @@ async function resolveMinoristaOrder(
       }
       return { status: 'found', orden };
     } catch (err) {
-      if (!(err instanceof MateApiError && err.isNotFound)) {
+      if (!(err instanceof MateApiError && (err.isNotFound || err.isForbidden))) {
         throw err;
       }
     }
@@ -132,7 +132,7 @@ async function resolveMinoristaOrder(
       }
       return { status: 'found', orden };
     } catch (err) {
-      if (!(err instanceof MateApiError && err.isNotFound)) {
+      if (!(err instanceof MateApiError && (err.isNotFound || err.isForbidden))) {
         throw err;
       }
     }
@@ -779,9 +779,22 @@ export async function handlePrePaymentClientMessage(
       );
       return { handled: true, action: 'edit_address_requested' };
     }
-    const updatedOrder = await deps.mateApi.actualizarContactoOrden(orden.id, {
-      direccion_envio: intentResult.newAddress,
-    });
+    let updatedOrder: Orden;
+    try {
+      updatedOrder = await deps.mateApi.actualizarContactoOrden(orden.id, {
+        direccion_envio: intentResult.newAddress,
+      });
+    } catch (err) {
+      if (err instanceof MateApiError && err.isNotFound) {
+        return triggerHandoffToAdmin(ctx, deps, state, {
+          reason: 'contact_edit_manual',
+          ordenId: orden.id,
+          clientReply: `Tomé tu cambio de dirección para el *Pedido #${orden.id}* ("${intentResult.newAddress}") y se lo pasé a nuestro equipo para actualizarlo antes del envío.`,
+          adminSummary: `✏️ *Solicitud de cambio de dirección — Pedido #${orden.id}*\n• Cliente: ${orden.cliente_nombre}\n• Nueva dirección solicitada: ${intentResult.newAddress}`,
+        });
+      }
+      throw err;
+    }
     await ctx.stateStore.saveConversation({
       ...state,
       activeOrderId: orden.id,
@@ -813,9 +826,22 @@ export async function handlePrePaymentClientMessage(
       );
       return { handled: true, action: 'edit_notes_requested' };
     }
-    const updatedOrder = await deps.mateApi.actualizarContactoOrden(orden.id, {
-      notas: intentResult.newNotes,
-    });
+    let updatedOrder: Orden;
+    try {
+      updatedOrder = await deps.mateApi.actualizarContactoOrden(orden.id, {
+        notas: intentResult.newNotes,
+      });
+    } catch (err) {
+      if (err instanceof MateApiError && err.isNotFound) {
+        return triggerHandoffToAdmin(ctx, deps, state, {
+          reason: 'contact_edit_manual',
+          ordenId: orden.id,
+          clientReply: `Tomé tu aclaración para el *Pedido #${orden.id}* ("${intentResult.newNotes}") y se la pasé a nuestro equipo para tenerla en cuenta en el envío.`,
+          adminSummary: `✏️ *Aclaración / nota solicitada — Pedido #${orden.id}*\n• Cliente: ${orden.cliente_nombre}\n• Nota: ${intentResult.newNotes}`,
+        });
+      }
+      throw err;
+    }
     await ctx.stateStore.saveConversation({
       ...state,
       activeOrderId: orden.id,

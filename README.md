@@ -14,7 +14,9 @@ En la tienda online, el checkout registra el pedido en estado `registrado` (rese
 
 ### Alcances (v1)
 - Router multi-agente (`src/core/router.ts`) listo para incorporar futuros agentes (mayoristas, soporte, proveedores) sin acoplar el webhook de WhatsApp.
-- Integración por API HTTP con `Pagina-Web-Mate` como única fuente de verdad de stock, precios, cobros y máquina de estados (`docs/contracts/pagina-web-mate-api.md`).
+- Integración por API HTTP con `Pagina-Web-Mate` como única fuente de verdad de stock, precios, cobros y máquina de estados:
+  - **Modo directo (`MATE_API_AUTH_MODE=admin_login` o `bearer`)**: se conecta a la API existente de `Pagina-Web-Mate` (`main`) **sin modificar ese repositorio** (autenticación JWT con renovación automática ante `401`, búsqueda telefónica normalizada en cliente, fallback a handoff para cambios de dirección y apertura opcional de caja en demos locales).
+  - **Modo servicio (`MATE_API_AUTH_MODE=service_token`)**: contrato de mínimo privilegio por `X-Service-Token` para despliegues productivos con `GOOGLE_AUTH_ONLY=true` (`docs/contracts/pagina-web-mate-api.md`).
 - Máquina de estados determinista para acciones críticas: el LLM nunca aprueba pagos ni ejecuta transiciones de negocio sin acción verificada de un administrador en allowlist.
 - Adaptador LLM intercambiable (`src/clients/llm.client.ts`): usa **Google Gemini API (tier gratuito, `gemini-2.5-flash`)** para pruebas/portafolio + proveedor **`mock`** determinista offline, listo para migrar a un LLM pago (Amazon Bedrock / OpenAI / Anthropic) por configuración.
 - Recordatorio único dentro de la ventana gratuita de 24 h de Meta si el cliente escribió y no envió comprobante antes de `vence_at`.
@@ -27,7 +29,7 @@ En la tienda online, el checkout registra el pedido en estado `registrado` (rese
 - **Sin edición de carrito por chat:** no modifica productos ni cantidades desde WhatsApp para no desincronizar precios ni reservas de stock; para eso guía al cliente a armar un nuevo pedido web o deriva al admin.
 - **Sin atención autónoma a mayoristas ni consultas generales:** el mismo número recibe todo el tráfico, pero si detecta un `Pedido MAYORISTA` o una consulta sin pedido minorista activo, alerta al admin y pausa el bot en ese chat.
 - **Handoff por WhatsApp personal:** ante un reclamo o derivación, envía al admin el link `wa.me` del cliente y un botón para cerrar el caso y reactivar el bot (sin inbox web ni Coexistence en v1).
-- **Persistencia en AWS:** `infra/aws/template.yaml` aprovisiona la tabla DynamoDB single-table (`StateTable`) y el esquema de claves vive en `DynamoDbKeys` (`src/core/state-store.ts`); la ejecución actual usa `InMemoryStateStore` y queda conectar el adaptador `@aws-sdk/client-dynamodb` junto con los 4 ajustes de API en `Pagina-Web-Mate` antes del despliegue productivo.
+- **Persistencia en AWS:** `infra/aws/template.yaml` aprovisiona la tabla DynamoDB single-table (`StateTable`) y el esquema de claves vive en `DynamoDbKeys` (`src/core/state-store.ts`); la ejecución actual usa `InMemoryStateStore` y queda conectar el adaptador `@aws-sdk/client-dynamodb` si se despliega en AWS Lambda.
 
 ## Uso rápido (local y portafolio)
 
@@ -36,8 +38,17 @@ Requisitos: **Node.js >= 22.18**.
 ```bash
 npm install
 npm run typecheck   # Verificación estricta TypeScript (tsc --noEmit)
+npm run build       # Compila dist/ (incluye handler AWS Lambda)
 npm test            # Suite completa de pruebas unitarias, contrato, seguridad y E2E
-npm run demo        # Demo offline E2E (LLM_PROVIDER=mock) con envío Uber + reclamo/handoff
+npm run demo        # Demo offline E2E (LLM_PROVIDER=mock) con envío Uber + reclamo/handoff + retiro
+```
+
+Para probar el agente conectado por HTTP real contra `Pagina-Web-Mate` (`main` sin modificar) corriendo en local:
+```bash
+MATE_API_BASE_URL=http://127.0.0.1:3000 \
+MATE_API_ADMIN_EMAIL=admin@encontrarte.local \
+MATE_API_ADMIN_PASSWORD=<tu-password> \
+npm run demo:live
 ```
 
 Para correr el servidor HTTP local conectado a Meta Cloud API y Gemini gratuito:

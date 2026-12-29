@@ -313,9 +313,15 @@ export function phonesMatch(
     let normalized = digits;
     if (normalized.startsWith('549') && normalized.length >= 13) normalized = normalized.slice(3);
     else if (normalized.startsWith('54') && normalized.length >= 12) normalized = normalized.slice(2);
-    else if (normalized.startsWith('0') && normalized.length >= 11) normalized = normalized.slice(1);
-    if (normalized.startsWith('1115') && normalized.length === 12) {
-      normalized = `11${normalized.slice(4)}`;
+    if (normalized.startsWith('0') && normalized.length >= 11) normalized = normalized.slice(1);
+    if (normalized.length === 12) {
+      if (normalized.startsWith('1115')) {
+        normalized = `11${normalized.slice(4)}`;
+      } else if (normalized.slice(3, 5) === '15') {
+        normalized = `${normalized.slice(0, 3)}${normalized.slice(5)}`;
+      } else if (normalized.slice(4, 6) === '15') {
+        normalized = `${normalized.slice(0, 4)}${normalized.slice(6)}`;
+      }
     }
     return normalized;
   };

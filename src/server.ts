@@ -19,7 +19,8 @@ export function createAppRuntime(config: RuntimeConfig) {
   const stateStore = new InMemoryStateStore();
   const mateApi = new HttpMateApiClient({
     baseUrl: config.mateApiBaseUrl,
-    serviceToken: config.mateApiServiceToken,
+    auth: config.mateApiAuth,
+    autoOpenCaja: config.mateApiAutoOpenCaja,
   });
   const whatsapp = new MetaWhatsAppClient({
     phoneNumberId: config.whatsappPhoneNumberId,
@@ -91,7 +92,7 @@ export function startLocalServer(config: RuntimeConfig = loadRuntimeConfig()) {
         const token = Array.isArray(req.headers[SERVICE_TOKEN_HEADER])
           ? req.headers[SERVICE_TOKEN_HEADER][0]
           : req.headers[SERVICE_TOKEN_HEADER];
-        if (!verifyServiceTokenConstantTime(token, config.mateApiServiceToken)) {
+        if (!verifyServiceTokenConstantTime(token, config.internalSchedulerToken)) {
           res.writeHead(401, { 'content-type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ ok: false, error: 'No autorizado.' }));
           return;

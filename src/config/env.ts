@@ -1,4 +1,5 @@
 import type { PedidosMinoristasConfig } from '../agents/pedidos-minoristas/machine.ts';
+import type { MateApiAuthConfig } from '../clients/mate-api.client.ts';
 
 export interface RuntimeConfig {
   port: number;
@@ -10,7 +11,11 @@ export interface RuntimeConfig {
   whatsappPhoneNumberId: string;
   whatsappAccessToken: string;
   mateApiBaseUrl: string;
-  mateApiServiceToken: string;
+  mateApiAuth: MateApiAuthConfig;
+  mateApiAutoOpenCaja: boolean;
+  /** Token de servicio opcional (presente en modo service_token; retrocompatible). */
+  mateApiServiceToken?: string;
+  internalSchedulerToken: string;
   adminPhones: string[];
   agentConfig: PedidosMinoristasConfig;
 }
@@ -36,6 +41,44 @@ function parsePositiveNumber(
   return num;
 }
 
+function loadMateApiAuth(env: NodeJS.ProcessEnv): {
+  auth: MateApiAuthConfig;
+  serviceToken?: string;
+} {
+  const rawMode = (env.MATE_API_AUTH_MODE ?? 'service_token').trim().toLowerCase();
+
+  if (rawMode === 'admin_login') {
+    return {
+      auth: {
+        mode: 'admin_login',
+        email: requiredEnv(env, 'MATE_API_ADMIN_EMAIL'),
+        password: requiredEnv(env, 'MATE_API_ADMIN_PASSWORD'),
+      },
+    };
+  }
+
+  if (rawMode === 'bearer') {
+    return {
+      auth: {
+        mode: 'bearer',
+        bearerToken: requiredEnv(env, 'MATE_API_BEARER_TOKEN'),
+      },
+    };
+  }
+
+  if (rawMode === 'service_token') {
+    const serviceToken = requiredEnv(env, 'MATE_API_SERVICE_TOKEN');
+    return {
+      auth: { mode: 'service_token', serviceToken },
+      serviceToken,
+    };
+  }
+
+  throw new Error(
+    'MATE_API_AUTH_MODE debe ser "admin_login", "bearer" o "service_token".',
+  );
+}
+
 export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   const rawProvider = (env.LLM_PROVIDER ?? 'gemini').trim().toLowerCase();
   if (rawProvider !== 'gemini' && rawProvider !== 'mock') {
@@ -56,18 +99,27 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
   }
 
   const primaryAdminPhone = adminPhones[0]!;
+  const { auth: mateApiAuth, serviceToken: mateApiServiceToken } = loadMateApiAuth(env);
+  const whatsappVerifyToken = requiredEnv(env, 'WHATSAPP_VERIFY_TOKEN');
+  const internalSchedulerToken =
+    env.INTERNAL_SCHEDULER_TOKEN?.trim() ||
+    mateApiServiceToken ||
+    whatsappVerifyToken;
 
   return {
     port: parsePositiveNumber(env.PORT, 3001, 'PORT'),
     llmProvider: rawProvider,
     geminiApiKey,
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
-    whatsappVerifyToken: requiredEnv(env, 'WHATSAPP_VERIFY_TOKEN'),
+    whatsappVerifyToken,
     whatsappAppSecret: requiredEnv(env, 'WHATSAPP_APP_SECRET'),
     whatsappPhoneNumberId: requiredEnv(env, 'WHATSAPP_PHONE_NUMBER_ID'),
     whatsappAccessToken: requiredEnv(env, 'WHATSAPP_ACCESS_TOKEN'),
     mateApiBaseUrl: requiredEnv(env, 'MATE_API_BASE_URL'),
-    mateApiServiceToken: requiredEnv(env, 'MATE_API_SERVICE_TOKEN'),
+    mateApiAuth,
+    mateApiAutoOpenCaja: (env.MATE_API_AUTO_OPEN_CAJA ?? 'false').trim().toLowerCase() === 'true',
+    mateApiServiceToken,
+    internalSchedulerToken,
     adminPhones,
     agentConfig: {
       storeName: env.STORE_NAME?.trim() || 'Encontrarte Infusiones',

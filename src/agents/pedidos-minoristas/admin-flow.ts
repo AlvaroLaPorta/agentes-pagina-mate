@@ -1,5 +1,6 @@
 import type { WhatsAppClientInterface } from '../../clients/whatsapp.client.ts';
 import {
+  MateApiError,
   buildCobroIdempotencyKey,
   esRetiro,
   type MateApiClientInterface,
@@ -246,18 +247,34 @@ async function handleApprovePayment(
     const montoACobrar =
       typeof orden.saldo === 'number' && orden.saldo > 0 ? orden.saldo : orden.total;
 
-    const cobroResult = await deps.mateApi.registrarCobro(
-      {
-        orden_id: ordenId,
-        monto: montoACobrar,
-        medio: 'transferencia',
-        referencia: conv?.pendingReceipt?.extractedReference ?? `WA-${ordenId}`,
-        notas: 'Cobro por transferencia aprobado por admin vía WhatsApp',
-        origen: 'agente_whatsapp',
-        permitir_sin_caja_abierta: true,
-      },
-      idemKey,
-    );
+    let cobroResult;
+    try {
+      cobroResult = await deps.mateApi.registrarCobro(
+        {
+          orden_id: ordenId,
+          monto: montoACobrar,
+          medio: 'transferencia',
+          referencia: conv?.pendingReceipt?.extractedReference ?? `WA-${ordenId}`,
+          notas: 'Cobro por transferencia aprobado por admin vía WhatsApp',
+          origen: 'agente_whatsapp',
+          permitir_sin_caja_abierta: true,
+        },
+        idemKey,
+      );
+    } catch (err) {
+      if (
+        err instanceof MateApiError &&
+        err.isConflict &&
+        /sesi[oó]n de caja/i.test(err.message)
+      ) {
+        await deps.whatsapp.sendText(
+          ctx.adminPhone,
+          `⚠️ No pude registrar el cobro del *Pedido #${ordenId}* porque la *caja minorista está cerrada* en el panel.\nAbrí la caja minorista y volvé a tocar *Aprobar pago*.`,
+        );
+        return { handled: true, action: 'admin_pay_blocked_closed_caja' };
+      }
+      throw err;
+    }
     currentOrder = cobroResult.orden;
     if (cobroResult.movimiento.pendiente_imputacion_caja) {
       pendingCashNote =
